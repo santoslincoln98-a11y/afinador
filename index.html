@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Afinador</title>
+<meta name="claude:search" content="Afinador de instrumentos moderno para celular, com microfone. Medidor em arco, nota em destaque, nível de entrada e vibração ao afinar. Identifica o instrumento (violão, guitarra, baixo, ukulele, cavaquinho, bandolim, violino), tem afinações prontas como Drop D, DADGAD e Open G, afinação personalizada e modo cromático.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F8;--card:#FFFFFF;--bd:#DDE3EA;--ink:#0E1620;--mute:#6A7885;--chip:#EBEFF4;--track:#E3E8EE;--ok:#0A8F63;--off:#C9540A;--glow:rgba(10,143,99,.12);--btn:#0E1620;--btnink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0E13;--card:#121920;--bd:#1F2A34;--ink:#E8F0F6;--mute:#8093A3;--chip:#1A232C;--track:#1C2630;--ok:#3DF2B0;--off:#FFB020;--glow:rgba(61,242,176,.12);--btn:#E8F0F6;--btnink:#0A0E13;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A0E13;--card:#121920;--bd:#1F2A34;--ink:#E8F0F6;--mute:#8093A3;--chip:#1A232C;--track:#1C2630;--ok:#3DF2B0;--off:#FFB020;--glow:rgba(61,242,176,.12);--btn:#E8F0F6;--btnink:#0A0E13;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 16px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(120% 55% at 50% 0%,var(--glow),transparent 65%),var(--bg)}
+main{max-width:480px;margin:0 auto;padding:18px 18px 28px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font:700 20px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+.a4{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+select,input{background:var(--chip);color:var(--ink);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font:500 15px Manrope,system-ui,sans-serif;width:100%;min-width:0}
+.a4 select{width:auto;padding:6px 8px;border-radius:10px;font-size:13px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctl input{grid-column:1/3}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:20px 16px 16px;text-align:center}
+#note{font:700 112px/1 "Space Grotesk","Arial Narrow",sans-serif;letter-spacing:-.04em;transition:color .2s,text-shadow .2s}
+#sub{color:var(--mute);font-size:14px;min-height:20px;font-variant-numeric:tabular-nums}
+svg{width:100%;height:auto;display:block;margin-top:6px}
+#needle{transform-origin:160px 170px;transform-box:view-box;transition:transform .15s cubic-bezier(.2,.8,.3,1);color:var(--ink)}
+#hint{font-weight:700;font-size:18px;min-height:26px;margin-top:2px}
+.lv{height:4px;border-radius:4px;background:var(--track);margin:12px 18px 0;overflow:hidden}
+#lvl{height:100%;width:0;background:var(--ok);border-radius:4px;transition:width .1s}
+.ok #note{color:var(--ok);text-shadow:0 0 36px var(--glow)}
+.ok #hint,.ok #needle{color:var(--ok)}
+.off #hint{color:var(--off)}
+#strings{display:grid;gap:8px}
+#strings button{background:var(--card);color:var(--ink);border:1px solid var(--bd);border-radius:18px;padding:12px 0 10px;font:700 20px/1.1 "Space Grotesk",sans-serif;cursor:pointer;transition:transform .1s,border-color .15s}
+#strings button small{display:block;font:500 12px/1.5 Manrope,sans-serif;color:var(--mute)}
+#strings button.near{border-color:var(--ok);box-shadow:0 0 0 3px var(--glow)}
+#strings button.lock{background:var(--ink);color:var(--bg)}
+#strings button.lock small{color:var(--bg)}
+#strings button:active{transform:scale(.96)}
+.btns{display:grid;grid-template-columns:1.1fr 1fr;gap:8px}
+.btns button{border:1px solid var(--bd);border-radius:18px;padding:16px 8px;font:700 15px Manrope,sans-serif;cursor:pointer;background:var(--card);color:var(--ink)}
+#go{background:var(--btn);color:var(--btnink);border-color:transparent}
+#go.on{background:var(--chip);color:var(--ink);border-color:var(--bd)}
+#idb.on{border-color:var(--ok);color:var(--ok)}
+p.tip{margin:0;color:var(--mute);font-size:13px;text-align:center}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#needle,#lvl,#note{transition:none}}
+</style>
+</head>
+<body>
+<main id="app">
+<header><h1>Afinador</h1><label class="a4">A4 <select id="a4"><option>415</option><option>432</option><option>440</option><option>442</option></select> Hz</label></header>
+<div class="ctl">
+<select id="ins" aria-label="Instrumento"></select>
+<select id="tun" aria-label="Afinação"></select>
+<input id="cust" hidden placeholder="Notas do grave ao agudo: D2 A2 D3 G3 B3 D4" aria-label="Afinação personalizada" autocapitalize="characters" autocomplete="off" spellcheck="false">
+</div>
+<section class="card">
+<div id="note">—</div><div id="sub">Toque uma corda</div>
+<svg viewBox="0 0 320 190" role="img" aria-label="Medidor de afinação em centésimos de semitom">
+<g id="gauge"></g>
+<g id="needle"><line x1="160" y1="170" x2="160" y2="66" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="170" r="9" fill="currentColor"/><circle cx="160" cy="170" r="3.5" fill="var(--card)"/></g>
+</svg>
+<div id="hint">&nbsp;</div>
+<div class="lv" aria-hidden="true"><div id="lvl"></div></div>
+</section>
+<div id="strings"></div>
+<div class="btns"><button id="go">Ativar microfone</button><button id="idb">Identificar instrumento</button></div>
+<p class="tip">Automático por padrão. Toque numa corda para fixá-la e toque de novo para voltar ao automático. Para identificar, toque quatro cordas soltas, uma de cada vez.</p>
+</main>
+<script>
+const NN=['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'],LT=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const nm=m=>{const k=((m%12)+12)%12;return{n:NN[k],l:LT[k]+(Math.floor(m/12)-1)}};
+let A4=440;const fr=m=>A4*Math.pow(2,(m-69)/12);
+const I={
+ violao:{n:'Violão / guitarra',t:{'Padrão (E A D G B E)':[40,45,50,55,59,64],'Meio tom abaixo':[39,44,49,54,58,63],'Um tom abaixo':[38,43,48,53,57,62],'Drop D':[38,45,50,55,59,64],'DADGAD':[38,45,50,55,57,62],'Open G':[38,43,50,55,59,62],'Open D':[38,45,50,54,57,62]}},
+ baixo4:{n:'Baixo 4 cordas',t:{'Padrão (E A D G)':[28,33,38,43],'Meio tom abaixo':[27,32,37,42],'Drop D':[26,33,38,43]}},
+ baixo5:{n:'Baixo 5 cordas',t:{'Padrão (B E A D G)':[23,28,33,38,43]}},
+ uke:{n:'Ukulele',t:{'Padrão (G C E A)':[67,60,64,69]}},
+ cav:{n:'Cavaquinho',t:{'Padrão (D G B D)':[50,55,59,62]}},
+ band:{n:'Bandolim / violino',t:{'Padrão (G D A E)':[55,62,69,76]}},
+ cro:{n:'Cromático (qualquer nota)',t:null}
+};
+const MAP={c:0,do:0,d:2,re:2,e:4,mi:4,f:5,fa:5,g:7,sol:7,a:9,la:9,b:11,si:11};
+function parse(s){
+ s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const out=[],re=/(sol|do|re|mi|fa|la|si|[a-g])\s*(#|b|♯|♭)?\s*(-?\d)/g;let x;
+ while((x=re.exec(s)))out.push(12*(+x[3]+1)+MAP[x[1]]+(x[2]==='#'||x[2]==='♯'?1:x[2]?-1:0));
+ return out.slice(0,8);
+}
+const $=id=>document.getElementById(id);
+let cur={i:'violao',t:'Padrão (E A D G B E)',c:'D2 A2 D3 G3 B3 D4',a:440},tg=null,lock=null,sm=null,last=0,ctx,an,buf,timer,stream,ident=false,idT=0,wasOk=false;
+const heard=new Map();
+try{Object.assign(cur,JSON.parse(localStorage.getItem('afinador')||'{}'))}catch(e){}
+if(!I[cur.i])cur.i='violao';
+const save=()=>{try{localStorage.setItem('afinador',JSON.stringify(cur))}catch(e){}};
+A4=cur.a||440;
+const P=(a,r)=>{a=a*Math.PI/180;return[160+r*Math.sin(a),170-r*Math.cos(a)]};
+const arc=(a,b,r)=>`M${P(a,r)} A${r} ${r} 0 0 1 ${P(b,r)}`;
+(function(){
+ let s=`<path d="${arc(-60,60,92)}" fill="none" stroke="var(--track)" stroke-width="12" stroke-linecap="round"/><path d="${arc(-6,6,92)}" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" opacity=".9"/>`;
+ for(let c=-50;c<=50;c+=5){const M=c%25===0,[x1,y1]=P(c*1.2,M?112:118),[x2,y2]=P(c*1.2,128);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="${M?2.4:1.4}" stroke-linecap="round" opacity="${M?1:.55}"/>`}
+ const [lx,ly]=P(-60,146),[rx,ry]=P(60,146);
+ s+=`<g font-size="12" fill="var(--mute)" text-anchor="middle" font-family="Manrope,sans-serif"><text x="${lx}" y="${ly+4}">−50</text><text x="${rx}" y="${ry+4}">+50</text><text x="160" y="36">0</text></g>`;
+ $('gauge').innerHTML=s;
+})();
+$('ins').innerHTML=Object.entries(I).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function fillT(){
+ const inst=I[cur.i],k=inst.t?Object.keys(inst.t):[];
+ $('tun').innerHTML=k.map(x=>`<option>${x}</option>`).join('')+(inst.t?'<option value="__custom">Personalizada…</option>':'');
+ $('tun').disabled=!inst.t;
+ if(inst.t&&!(cur.t in inst.t)&&cur.t!=='__custom')cur.t=k[0];
+ if(inst.t)$('tun').value=cur.t;
+ $('cust').hidden=!inst.t||cur.t!=='__custom';$('cust').value=cur.c;$('ins').value=cur.i;$('a4').value=String(A4);
+}
+function refresh(){
+ const inst=I[cur.i];lock=null;sm=null;
+ const notes=!inst.t?[]:cur.t==='__custom'?parse(cur.c):inst.t[cur.t];
+ tg=notes.length?notes.map(m=>({m,...nm(m)})):null;
+ const el=$('strings');el.style.gridTemplateColumns=`repeat(${tg?tg.length:1},1fr)`;
+ el.hidden=!tg;
+ el.innerHTML=tg?tg.map((t,i)=>`<button data-i="${i}" aria-label="Corda ${t.n} ${t.l}">${t.n}<small>${t.l}</small></button>`).join(''):'';
+ if(an){const n=!ident&&tg&&Math.min(...tg.map(t=>t.m))<36?8192:4096;if(an.fftSize!==n){an.fftSize=n;buf=new Float32Array(n)}}
+ paint(null);
+}
+function paint(near){[...$('strings').children].forEach((b,i)=>{b.classList.toggle('lock',lock===i);b.classList.toggle('near',lock===null&&near===i)})}
+$('strings').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;lock=lock===i?null:i;paint(null)};
+$('ins').onchange=e=>{cur.i=e.target.value;cur.t=I[cur.i].t?Object.keys(I[cur.i].t)[0]:cur.t;fillT();refresh();save()};
+$('tun').onchange=e=>{cur.t=e.target.value;fillT();refresh();save()};
+$('cust').oninput=e=>{cur.c=e.target.value;refresh();save()};
+$('a4').onchange=e=>{A4=+e.target.value;cur.a=A4;save()};
+function ac(b,sr){
+ let n=b.length,r=0;for(let i=0;i<n;i++)r+=b[i]*b[i];if(Math.sqrt(r/n)<0.012)return -1;
+ let a=0,z=n-1;for(let i=0;i<n/2;i++)if(Math.abs(b[i])<.2){a=i;break}
+ for(let i=1;i<n/2;i++)if(Math.abs(b[n-i])<.2){z=n-i;break}
+ b=b.slice(a,z);n=b.length;if(n<200)return -1;
+ const c=new Float32Array(n);
+ for(let i=0;i<n;i++){let s=0;for(let j=0;j<n-i;j++)s+=b[j]*b[j+i];c[i]=s}
+ let d=0;while(d<n-1&&c[d]>c[d+1])d++;
+ let m=-1,p=-1;for(let i=d;i<n;i++)if(c[i]>m){m=c[i];p=i}
+ if(p<1||p>=n-1)return -1;
+ const x1=c[p-1],x2=c[p],x3=c[p+1],q=(x1+x3-2*x2)/2,w=(x3-x1)/2;
+ return sr/(q?p-w/(2*q):p);
+}
+function endIdent(msg){ident=false;$('idb').classList.remove('on');$('idb').textContent='Identificar instrumento';refresh();if(msg)$('hint').textContent=msg}
+function identify(now){
+ for(const [m,t] of heard)if(now-t>25000)heard.delete(m);
+ const sc=Object.entries(I).filter(([k,v])=>v.t).map(([k,v])=>{const ns=Object.values(v.t)[0],hit=ns.filter(m=>heard.has(m)).length;return{k,hit,miss:ns.length-hit}}).sort((a,b)=>b.hit-a.hit||a.miss-b.miss);
+ const a=sc[0],b=sc[1];
+ if(a.hit>=4&&(a.hit>b.hit||a.miss<b.miss)){cur.i=a.k;cur.t=Object.keys(I[a.k].t)[0];fillT();endIdent();heard.clear();save();$('hint').textContent='Parece: '+I[a.k].n;return true}
+ return false;
+}
+function tick(){
+ an.getFloatTimeDomainData(buf);
+ let rs=0;for(let i=0;i<buf.length;i+=8)rs+=buf[i]*buf[i];
+ $('lvl').style.width=Math.min(100,Math.sqrt(rs/(buf.length/8))*500)+'%';
+ const f=ac(buf,ctx.sampleRate),now=performance.now();
+ if(ident&&now-idT>30000){endIdent('Não consegui identificar. Escolha na lista.')}
+ if(f>(ident?38:25)&&f<1100){
+  last=now;
+  const mf=69+12*Math.log2(f/A4);
+  let t;
+  if(ident){
+   const r=Math.round(mf);if(Math.abs(mf-r)<.4)heard.set(r,now);
+   if(identify(now))return;
+   t={m:r,...nm(r)};$('hint').textContent=`Identificando… ${heard.size} nota(s) ouvida(s)`;$('app').className='';
+  }else if(tg){
+   let i=lock;
+   if(i===null){let best=1e9;tg.forEach((x,k)=>{const d=Math.abs(1200*Math.log2(f/fr(x.m)));if(d<best){best=d;i=k}})}
+   t=tg[i];paint(i);
+  }else{const r=Math.round(mf);t={m:r,...nm(r)}}
+  const c=1200*Math.log2(f/fr(t.m));
+  sm=sm===null||Math.abs(c-sm)>30?c:sm*.6+c*.4;
+  const v=Math.max(-50,Math.min(50,sm)),ok=Math.abs(sm)<=5;
+  $('needle').style.transform=`rotate(${v*1.2}deg)`;
+  $('note').textContent=t.n;
+  $('sub').textContent=`${t.l} · ${f.toFixed(1)} Hz · ${sm>0?'+':sm<0?'−':''}${Math.abs(sm).toFixed(0)} cents`;
+  if(!ident){
+   $('hint').textContent=ok?'Afinada':sm<0?'Grave: aperte a corda':'Aguda: afrouxe a corda';$('app').className=ok?'ok':'off';
+   if(ok&&!wasOk&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+   wasOk=ok;
+  }
+ }else if(now-last>800&&sm!==null){
+  sm=null;wasOk=false;$('needle').style.transform='rotate(0deg)';$('note').textContent='—';$('sub').textContent=ident?'Toque uma corda solta':'Toque uma corda';
+  if(!ident)$('hint').innerHTML='&nbsp;';$('app').className='';paint(null);
+ }
+}
+async function startMic(){
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'Insecure'};
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  an=ctx.createAnalyser();an.fftSize=4096;buf=new Float32Array(4096);
+  ctx.createMediaStreamSource(stream).connect(an);
+  timer=setInterval(tick,100);$('go').textContent='Parar';$('go').className='on';$('sub').textContent='Ouvindo…';refresh();return true;
+ }catch(e){
+  const M={NotAllowedError:'Permissão negada ou bloqueada pela página',SecurityError:'Permissão negada ou bloqueada pela página',NotFoundError:'Nenhum microfone encontrado',NotReadableError:'Outro app está usando o microfone',Insecure:'O navegador bloqueou o microfone nesta página'};
+  $('hint').textContent='Sem acesso ao microfone';$('sub').textContent=(M[e.name]||'Erro: '+(e.name||e))+' ('+(e.name||'?')+')';return false;
+ }
+}
+$('go').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;stream.getTracks().forEach(t=>t.stop());ctx.close();an=null;$('lvl').style.width='0';endIdent();$('go').textContent='Ativar microfone';$('go').className='';return}
+ startMic();
+};
+$('idb').onclick=async()=>{
+ if(ident){endIdent();return}
+ if(!timer&&!(await startMic()))return;
+ ident=true;heard.clear();idT=performance.now();sm=null;lock=null;
+ $('idb').classList.add('on');$('idb').textContent='Cancelar';$('strings').hidden=true;
+ if(an&&an.fftSize!==4096){an.fftSize=4096;buf=new Float32Array(4096)}
+ $('hint').textContent='Toque quatro cordas soltas, uma por vez';$('sub').textContent='Toque uma corda solta';
+};
+fillT();refresh();
+</script>
+</body>
+</html>
