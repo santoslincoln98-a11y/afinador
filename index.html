@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Afinador</title>
 <meta name="claude:search" content="Afinador de instrumentos moderno para celular, com microfone. Medidor em arco, nota em destaque, nível de entrada e vibração ao afinar. Identifica o instrumento (violão, guitarra, baixo, ukulele, cavaquinho, bandolim, violino), tem afinações prontas como Drop D, DADGAD e Open G, afinação personalizada e modo cromático.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A0E13">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -215,6 +218,7 @@ $('idb').onclick=async()=>{
  $('hint').textContent='Toque quatro cordas soltas, uma por vez';$('sub').textContent='Toque uma corda solta';
 };
 fillT();refresh();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
